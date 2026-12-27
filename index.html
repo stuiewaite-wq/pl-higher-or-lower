@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>PL Higher or Lower</title>
+  <style>
+    :root { --green:#00ff85; --pink:#ff2882; --cyan:#04f5ff; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; color:#fff;
+      font-family:"Inter",sans-serif;
+      background:radial-gradient(circle at 16% 10%,#351164 0,#16072e 42%,#090413 100%);
+      overflow-x:hidden;
+    }
+    body:before {
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.28;
+      background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+      background-size:40px 40px;
+    }
+    .display{font-family:"Barlow Condensed",sans-serif}
+    .glass{background:linear-gradient(145deg,rgba(43,20,78,.92),rgba(17,8,34,.96));border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+    .card{transition:.25s ease}.card.correct{border-color:var(--green)!important;box-shadow:0 0 38px rgba(0,255,133,.38)!important}.card.wrong{border-color:var(--pink)!important;box-shadow:0 0 38px rgba(255,40,130,.38)!important}
+    .guess{transition:transform .12s,filter .12s}.guess:hover{transform:translateY(-3px);filter:brightness(1.08)}.guess:active{transform:translateY(1px) scale(.97)}
+    .hidden{display:none!important}
+    @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+    @keyframes slide{from{transform:translateX(35px);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes float{0%{transform:translate(-50%,10px);opacity:0}20%{opacity:1}100%{transform:translate(-50%,-70px);opacity:0}}
+    .pop{animation:pop .35s ease-out}.slide{animation:slide .35s ease-out}.float{animation:float 1.2s ease-out}
+
+    /* Local utility fallback - keeps the page fully styled without external CSS */
+    .relative{position:relative}.absolute{position:absolute}.fixed{position:fixed}
+    .mx-auto{margin-left:auto;margin-right:auto}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-5{margin-top:1.25rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mr-1{margin-right:.25rem}
+    .flex{display:flex}.hidden{display:none!important}.grid{display:grid}.block{display:block}.inline-block{display:inline-block}.inline-flex{display:inline-flex}
+    .flex-col{flex-direction:column}.flex-1{flex:1}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}
+    .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}
+    .w-full{width:100%}.h-full{height:100%}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-10{height:2.5rem}.h-14{height:3.5rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-10{width:2.5rem}.w-14{width:3.5rem}
+    .max-w-xl{max-width:36rem}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.min-h-\[290px\]{min-height:290px}.min-h-\[calc\(100vh-130px\)\]{min-height:calc(100vh - 130px)}
+    .p-3{padding:.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-12{padding-left:3rem;padding-right:3rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-7{padding-top:1.75rem;padding-bottom:1.75rem}.pt-4{padding-top:1rem}
+    .rounded-xl{border-radius:.75rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.overflow-hidden{overflow:hidden}.whitespace-nowrap{white-space:nowrap}
+    .border{border-width:1px;border-style:solid}.border-2{border-width:2px;border-style:solid}.border-b{border-bottom-width:1px;border-bottom-style:solid}.border-t{border-top-width:1px;border-top-style:solid}.border-white\/10{border-color:rgba(255,255,255,.10)}.border-white\/15{border-color:rgba(255,255,255,.15)}.border-white\/25{border-color:rgba(255,255,255,.25)}.border-\[\#00ff85\]\/30{border-color:rgba(0,255,133,.30)}.border-\[\#ff2882\]\/40{border-color:rgba(255,40,130,.40)}
+    .bg-white\/5{background:rgba(255,255,255,.05)}.bg-white\/10{background:rgba(255,255,255,.10)}.bg-black\/30{background:rgba(0,0,0,.30)}.bg-\[\#120624\]\/85{background:rgba(18,6,36,.85)}.bg-\[\#180933\]{background:#180933}.bg-\[\#1e0a3c\]{background:#1e0a3c}.bg-\[\#00ff85\]{background:#00ff85}.bg-\[\#00ff85\]\/10{background:rgba(0,255,133,.10)}.bg-\[\#ff2882\]\/20{background:rgba(255,40,130,.20)}
+    .backdrop-blur-md{backdrop-filter:blur(12px)}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-from),var(--tw-to))}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-from),var(--tw-to))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-from),var(--tw-to))}
+    .from-\[\#00ff85\]{--tw-from:#00ff85}.to-\[\#04f5ff\]{--tw-to:#04f5ff}.from-\[\#ff2882\]{--tw-from:#ff2882}.to-\[\#cc1462\]{--tw-to:#cc1462}.from-amber-300{--tw-from:#fcd34d}.to-amber-500{--tw-to:#f59e0b}.to-\[\#00c969\]{--tw-to:#00c969}
+    .text-white{color:#fff}.text-white\/90{color:rgba(255,255,255,.90)}.text-\[\#00ff85\]{color:#00ff85}.text-\[\#04f5ff\]{color:#04f5ff}.text-\[\#ff2882\]{color:#ff2882}.text-\[\#1e0a3c\]{color:#1e0a3c}.text-\[\#140529\]{color:#140529}.text-amber-300{color:#fcd34d}.text-amber-400{color:#fbbf24}.text-purple-100\/90{color:rgba(243,232,255,.90)}.text-purple-200{color:#e9d5ff}.text-purple-300{color:#d8b4fe}.text-purple-300\/50{color:rgba(216,180,254,.50)}.text-purple-300\/70{color:rgba(216,180,254,.70)}.text-purple-300\/75{color:rgba(216,180,254,.75)}.text-purple-300\/80{color:rgba(216,180,254,.80)}.text-purple-400{color:#c084fc}
+    .text-xs{font-size:.75rem}.text-sm{font-size:.875rem}.text-xl{font-size:1.25rem}.text-2xl{font-size:1.5rem}.text-3xl{font-size:1.875rem}.text-4xl{font-size:2.25rem}.text-5xl{font-size:3rem}.text-7xl{font-size:4.5rem}.text-\[9px\]{font-size:9px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}
+    .font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-black{font-weight:900}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.uppercase{text-transform:uppercase}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.tracking-\[\.18em\]{letter-spacing:.18em}.leading-none{line-height:1}.leading-tight{line-height:1.25}.leading-\[\.9\]{line-height:.9}
+    .text-center{text-align:center}.text-left{text-align:left}.text-right{text-align:right}.place-items-center{place-items:center}.top-1\/2{top:50%}.left-1\/2{left:50%}.-translate-x-1\/2{transform:translateX(-50%)}.-translate-y-1\/2{transform:translateY(-50%)}.z-10{z-index:10}.z-20{z-index:20}.z-40{z-index:40}
+    .shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.25)}.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.25)}.shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.5)}.shadow-\[\#00ff85\]\/20{box-shadow:0 10px 25px rgba(0,255,133,.20)}
+    .animate-pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+    select,button{font:inherit;color:inherit}select{outline:none}button{border:0;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+    @media(min-width:640px){.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:block{display:block}.sm\:p-8{padding:2rem}.sm\:text-2xl{font-size:1.5rem}.sm\:text-5xl{font-size:3rem}.sm\:text-7xl{font-size:4.5rem}.sm\:text-base{font-size:1rem}.sm\:text-\[11px\]{font-size:11px}}
+    @media(min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:flex{display:flex}}
+  </style>
+</head>
+<body>
+  <header class="relative z-20 border-b border-white/10 bg-[#120624]/85 backdrop-blur-md">
+    <div class="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#00ff85] to-[#04f5ff] text-[#1e0a3c] shadow-lg shadow-[#00ff85]/20">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 3v6l5 3-1 2-6-4V5h2z"/></svg>
+        </div>
+        <div class="leading-none">
+          <div class="display text-xl sm:text-2xl font-black tracking-wide">PL <span class="text-[#00ff85]">HIGHER</span> OR <span class="text-[#ff2882]">LOWER</span></div>
+          <div class="mt-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-[.18em] text-purple-300">Single-season goals</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <div class="hidden sm:block rounded-xl border border-white/10 bg-white/5 px-3 py-1.5"><span class="mr-1 text-[10px] font-bold uppercase text-purple-300">Best</span><b id="best" class="text-[#04f5ff]">0</b></div>
+        <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5"><span class="mr-1 text-[10px] font-bold uppercase text-purple-300">Streak</span><b id="streak" class="text-amber-400">0</b></div>
+        <div class="rounded-xl border border-[#00ff85]/30 bg-[#00ff85]/10 px-3 py-1.5"><span class="mr-1 text-[10px] font-bold uppercase text-[#00ff85]">Score</span><b id="score">0</b></div>
+        <button id="sound" class="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/5 text-purple-200" title="Toggle sound">♪</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto flex min-h-[calc(100vh-130px)] max-w-5xl items-center px-4 py-7">
+    <section id="start" class="pop mx-auto w-full max-w-2xl text-center">
+      <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#00ff85]"><span class="h-2 w-2 animate-pulse rounded-full bg-[#00ff85]"></span><span id="archiveCount">Premier League Archive</span></div>
+      <h1 class="display text-5xl sm:text-7xl font-black leading-[.9]">DID THEY SCORE<br><span class="text-[#00ff85]">HIGHER</span>, <span class="text-amber-400">SAME</span> OR <span class="text-[#ff2882]">LOWER</span>?</h1>
+      <p class="mx-auto mb-6 mt-5 max-w-xl text-sm sm:text-base text-purple-100/90">Compare two Premier League goalscoring seasons. Beat the 10-second clock—the faster you answer, the bigger the score.</p>
+      <div class="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-left sm:grid-cols-3">
+        <div><label class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-purple-300" for="era">Season Era</label><select id="era" class="w-full rounded-xl border border-white/15 bg-[#180933] px-3 py-2.5 text-sm font-semibold"><option value="all">All eras</option><option value="90">1992–2000</option><option value="2000">2000–2010</option><option value="2010">2010–2020</option><option value="2020">2020–2026</option></select></div>
+        <div><label class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-purple-300" for="season">Specific Season</label><select id="season" class="w-full rounded-xl border border-white/15 bg-[#180933] px-3 py-2.5 text-sm font-semibold"><option value="all">All seasons</option></select></div>
+        <div><label class="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-purple-300" for="mode">Matchup Mode</label><select id="mode" class="w-full rounded-xl border border-white/15 bg-[#180933] px-3 py-2.5 text-sm font-semibold"><option value="any">Any season</option><option value="same">Same season only</option></select></div>
+      </div>
+      <button id="startBtn" class="guess rounded-2xl bg-gradient-to-r from-[#00ff85] to-[#04f5ff] px-12 py-4 text-[#1e0a3c] shadow-xl shadow-[#00ff85]/20"><span class="display text-3xl font-black tracking-wider">KICK OFF</span></button>
+      <div class="mt-5 text-xs text-purple-300/70">High Score: <b id="startBest" class="text-white">0</b> · Best Streak: <b id="startStreak" class="text-amber-300">0</b></div>
+    </section>
+
+    <section id="game" class="hidden w-full flex-col items-center gap-5">
+      <div class="w-full max-w-3xl">
+        <div class="mb-2 flex justify-between text-xs font-bold uppercase tracking-wider"><span class="text-purple-300">Round <b id="round" class="text-white">1</b></span><span id="mult" class="rounded-full bg-white/10 px-3 py-1 text-[#00ff85]">1.0×</span><span class="text-purple-300"><b id="timer" class="font-mono text-white">10.0s</b></span></div>
+        <div class="h-3 overflow-hidden rounded-full border border-white/10 bg-white/10"><div id="bar" class="h-full rounded-full bg-[#00ff85]" style="width:100%"></div></div>
+      </div>
+      <div class="relative grid w-full max-w-4xl grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+        <div id="vs" class="absolute left-1/2 top-1/2 z-20 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/25 bg-[#1e0a3c] shadow-2xl md:flex"><span class="display text-xl font-black text-purple-200">VS</span></div>
+        <article id="cardA" class="card glass flex min-h-[290px] flex-col overflow-hidden rounded-3xl">
+          <div id="barA" class="h-2.5 w-full"></div><div class="flex flex-1 flex-col items-center justify-between p-6 text-center sm:p-8"><div class="flex w-full justify-between"><span class="text-[11px] font-bold uppercase tracking-widest text-purple-300/80">Player A</span><span id="seasonA" class="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-extrabold"></span></div><div><h2 id="nameA" class="display text-4xl font-black leading-tight sm:text-5xl"></h2><div class="mt-2 flex items-center justify-center gap-2"><span id="dotA" class="h-2.5 w-2.5 rounded-full"></span><span id="clubA" class="text-sm font-semibold text-purple-200 sm:text-base"></span></div><div id="appsA" class="mt-1 text-xs font-medium text-purple-300/75"></div></div><div class="w-full border-t border-white/10 pt-4"><div class="mb-1 text-[11px] font-bold uppercase tracking-widest text-purple-300/80">Premier League Goals</div><div id="goalsA" class="display text-7xl font-black leading-none text-[#00ff85]"></div></div></div>
+        </article>
+        <article id="cardB" class="card glass flex min-h-[290px] flex-col overflow-hidden rounded-3xl">
+          <div id="barB" class="h-2.5 w-full"></div><div class="flex flex-1 flex-col items-center justify-between p-6 text-center sm:p-8"><div class="flex w-full justify-between"><span class="text-[11px] font-bold uppercase tracking-widest text-purple-300/80">Player B</span><span id="seasonB" class="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-extrabold"></span></div><div><h2 id="nameB" class="display text-4xl font-black leading-tight sm:text-5xl"></h2><div class="mt-2 flex items-center justify-center gap-2"><span id="dotB" class="h-2.5 w-2.5 rounded-full"></span><span id="clubB" class="text-sm font-semibold text-purple-200 sm:text-base"></span></div><div id="appsB" class="mt-1 text-xs font-medium text-purple-300/75"></div></div><div class="w-full border-t border-white/10 pt-4"><div class="mb-1 text-[11px] font-bold uppercase tracking-widest text-purple-300/80">Premier League Goals</div><div id="goalsB" class="display text-7xl font-black leading-none text-white/90">?</div></div></div>
+        </article>
+        <div id="popup" class="float absolute left-1/2 top-1/2 z-40 hidden whitespace-nowrap rounded-2xl bg-[#00ff85] px-5 py-2 text-2xl font-black text-[#1e0a3c] shadow-2xl">+<span id="popupPts">0</span>!</div>
+      </div>
+      <div class="grid w-full max-w-2xl grid-cols-3 gap-3">
+        <button id="higher" class="guess flex flex-col items-center rounded-2xl bg-gradient-to-b from-[#00ff85] to-[#00c969] py-4 text-[#140529] shadow-lg"><svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg><span class="display text-2xl font-black">HIGHER</span></button>
+        <button id="same" class="guess flex flex-col items-center rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 py-4 text-[#140529] shadow-lg"><svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg><span class="display text-2xl font-black">SAME</span></button>
+        <button id="lower" class="guess flex flex-col items-center rounded-2xl bg-gradient-to-b from-[#ff2882] to-[#cc1462] py-4 text-white shadow-lg"><svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg><span class="display text-2xl font-black">LOWER</span></button>
+      </div>
+    </section>
+
+    <section id="over" class="hidden pop mx-auto w-full max-w-lg">
+      <div class="glass rounded-3xl p-6 text-center sm:p-8"><div id="overBadge" class="mb-3 inline-block rounded-full border border-[#ff2882]/40 bg-[#ff2882]/20 px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-[#ff2882]">Full Time!</div><h2 class="display text-5xl font-black">GAME OVER</h2><p id="reason" class="mb-6 mt-1 text-sm text-purple-200">You guessed wrong.</p><div class="mb-6 flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 p-4"><div class="text-left"><div id="recapA" class="text-sm font-bold"></div><div id="recapAS" class="text-xs text-purple-300"></div></div><div id="recapAG" class="display text-3xl font-black text-[#00ff85]"></div><span class="text-xs font-bold text-purple-400">vs</span><div id="recapBG" class="display text-3xl font-black text-[#ff2882]"></div><div class="text-right"><div id="recapB" class="text-sm font-bold"></div><div id="recapBS" class="text-xs text-purple-300"></div></div></div><div class="mb-6 grid grid-cols-2 gap-3"><div class="rounded-2xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Final Score</div><div id="final" class="display text-4xl font-black text-[#00ff85]">0</div></div><div class="rounded-2xl border border-white/10 bg-white/5 p-3"><div class="text-[10px] font-bold uppercase tracking-wider text-purple-300">High Score</div><div id="finalBest" class="display text-4xl font-black text-[#04f5ff]">0</div></div></div><button id="again" class="guess w-full rounded-2xl bg-gradient-to-r from-[#00ff85] to-[#04f5ff] py-4 text-[#1e0a3c]"><span class="display text-2xl font-black tracking-wider">PLAY AGAIN</span></button></div>
+    </section>
+  </main>
+  <footer class="relative z-10 py-4 text-center text-[10px] text-purple-300/50">Single-season Premier League goal totals · 1992–2026</footer>
+
+  <script>
+    const RECORDS = [
+      ["Teddy Sheringham","1992–93","Tottenham",22,41,"#fff"],["Les Ferdinand","1992–93","QPR",20,37,"#1D5BA4"],["Dean Holdsworth","1992–93","Wimbledon",19,41,"#0033A0"],
+      ["Andy Cole","1993–94","Newcastle",34,40,"#fff"],["Alan Shearer","1993–94","Blackburn",31,40,"#009EE0"],["Matt Le Tissier","1993–94","Southampton",25,38,"#D71920"],
+      ["Alan Shearer","1994–95","Blackburn",34,42,"#009EE0"],["Robbie Fowler","1994–95","Liverpool",25,42,"#C8102E"],["Les Ferdinand","1994–95","QPR",24,37,"#1D5BA4"],
+      ["Alan Shearer","1995–96","Blackburn",31,35,"#009EE0"],["Robbie Fowler","1995–96","Liverpool",28,38,"#C8102E"],["Les Ferdinand","1995–96","Newcastle",25,37,"#fff"],
+      ["Alan Shearer","1996–97","Newcastle",25,31,"#fff"],["Ian Wright","1996–97","Arsenal",23,35,"#EF0107"],["Robbie Fowler","1996–97","Liverpool",18,32,"#C8102E"],
+      ["Michael Owen","1997–98","Liverpool",18,36,"#C8102E"],["Dennis Bergkamp","1997–98","Arsenal",16,28,"#EF0107"],["Dion Dublin","1997–98","Coventry",18,36,"#6CABDD"],
+      ["Michael Owen","1998–99","Liverpool",18,30,"#C8102E"],["Dwight Yorke","1998–99","Man Utd",18,33,"#DA291C"],["Jimmy Floyd Hasselbaink","1998–99","Leeds",18,36,"#FDE12D"],
+      ["Kevin Phillips","1999–00","Sunderland",30,36,"#EB172B"],["Alan Shearer","1999–00","Newcastle",23,35,"#fff"],["Thierry Henry","1999–00","Arsenal",17,31,"#EF0107"],
+      ["Jimmy Floyd Hasselbaink","2000–01","Chelsea",23,35,"#034694"],["Thierry Henry","2000–01","Arsenal",17,35,"#EF0107"],["Michael Owen","2000–01","Liverpool",16,28,"#C8102E"],
+      ["Thierry Henry","2001–02","Arsenal",24,33,"#EF0107"],["Ruud van Nistelrooy","2001–02","Man Utd",23,32,"#DA291C"],["Alan Shearer","2001–02","Newcastle",23,35,"#fff"],
+      ["Ruud van Nistelrooy","2002–03","Man Utd",25,34,"#DA291C"],["Thierry Henry","2002–03","Arsenal",24,37,"#EF0107"],["Mark Viduka","2002–03","Leeds",20,33,"#FDE12D"],
+      ["Thierry Henry","2003–04","Arsenal",30,37,"#EF0107"],["Alan Shearer","2003–04","Newcastle",22,37,"#fff"],["Ruud van Nistelrooy","2003–04","Man Utd",20,32,"#DA291C"],
+      ["Thierry Henry","2004–05","Arsenal",25,32,"#EF0107"],["Andy Johnson","2004–05","Crystal Palace",21,37,"#1B458F"],["Jermain Defoe","2004–05","Tottenham",13,35,"#fff"],
+      ["Thierry Henry","2005–06","Arsenal",27,32,"#EF0107"],["Ruud van Nistelrooy","2005–06","Man Utd",21,35,"#DA291C"],["Darren Bent","2005–06","Charlton",18,36,"#D4021D"],
+      ["Didier Drogba","2006–07","Chelsea",20,36,"#034694"],["Cristiano Ronaldo","2006–07","Man Utd",17,34,"#DA291C"],["Wayne Rooney","2006–07","Man Utd",14,35,"#DA291C"],
+      ["Cristiano Ronaldo","2007–08","Man Utd",31,34,"#DA291C"],["Fernando Torres","2007–08","Liverpool",24,33,"#C8102E"],["Adebayor","2007–08","Arsenal",24,36,"#EF0107"],
+      ["Nicolas Anelka","2008–09","Chelsea",19,36,"#034694"],["Cristiano Ronaldo","2008–09","Man Utd",18,33,"#DA291C"],["Steven Gerrard","2008–09","Liverpool",16,31,"#C8102E"],
+      ["Didier Drogba","2009–10","Chelsea",29,32,"#034694"],["Wayne Rooney","2009–10","Man Utd",26,32,"#DA291C"],["Carlos Tévez","2009–10","Man City",23,35,"#6CABDD"],
+      ["Carlos Tévez","2010–11","Man City",20,31,"#6CABDD"],["Dimitar Berbatov","2010–11","Man Utd",20,32,"#DA291C"],["Robin van Persie","2010–11","Arsenal",18,25,"#EF0107"],
+      ["Robin van Persie","2011–12","Arsenal",30,38,"#EF0107"],["Wayne Rooney","2011–12","Man Utd",27,34,"#DA291C"],["Sergio Agüero","2011–12","Man City",23,34,"#6CABDD"],
+      ["Robin van Persie","2012–13","Man Utd",26,38,"#DA291C"],["Luis Suárez","2012–13","Liverpool",23,33,"#C8102E"],["Gareth Bale","2012–13","Tottenham",21,33,"#fff"],
+      ["Luis Suárez","2013–14","Liverpool",31,33,"#C8102E"],["Daniel Sturridge","2013–14","Liverpool",21,29,"#C8102E"],["Yaya Touré","2013–14","Man City",20,35,"#6CABDD"],
+      ["Sergio Agüero","2014–15","Man City",26,33,"#6CABDD"],["Harry Kane","2014–15","Tottenham",21,34,"#fff"],["Diego Costa","2014–15","Chelsea",20,26,"#034694"],
+      ["Harry Kane","2015–16","Tottenham",25,38,"#fff"],["Jamie Vardy","2015–16","Leicester",24,36,"#003090"],["Sergio Agüero","2015–16","Man City",24,30,"#6CABDD"],
+      ["Harry Kane","2016–17","Tottenham",29,30,"#fff"],["Romelu Lukaku","2016–17","Everton",25,37,"#003399"],["Alexis Sánchez","2016–17","Arsenal",24,38,"#EF0107"],
+      ["Mohamed Salah","2017–18","Liverpool",32,36,"#C8102E"],["Harry Kane","2017–18","Tottenham",30,37,"#fff"],["Sergio Agüero","2017–18","Man City",21,25,"#6CABDD"],
+      ["Aubameyang","2018–19","Arsenal",22,36,"#EF0107"],["Sadio Mané","2018–19","Liverpool",22,36,"#C8102E"],["Mohamed Salah","2018–19","Liverpool",22,38,"#C8102E"],
+      ["Jamie Vardy","2019–20","Leicester",23,35,"#003090"],["Aubameyang","2019–20","Arsenal",22,36,"#EF0107"],["Danny Ings","2019–20","Southampton",22,38,"#D71920"],
+      ["Harry Kane","2020–21","Tottenham",23,35,"#fff"],["Mohamed Salah","2020–21","Liverpool",22,37,"#C8102E"],["Bruno Fernandes","2020–21","Man Utd",18,37,"#DA291C"],
+      ["Mohamed Salah","2021–22","Liverpool",23,35,"#C8102E"],["Son Heung-min","2021–22","Tottenham",23,35,"#fff"],["Cristiano Ronaldo","2021–22","Man Utd",18,30,"#DA291C"],
+      ["Erling Haaland","2022–23","Man City",36,35,"#6CABDD"],["Harry Kane","2022–23","Tottenham",30,38,"#fff"],["Mohamed Salah","2022–23","Liverpool",19,38,"#C8102E"],
+      ["Erling Haaland","2023–24","Man City",27,31,"#6CABDD"],["Cole Palmer","2023–24","Chelsea",22,34,"#034694"],["Alexander Isak","2023–24","Newcastle",21,30,"#fff"],["Dominic Solanke","2023–24","Bournemouth",19,38,"#DA291C"],
+      ["Mohamed Salah","2024–25","Liverpool",29,38,"#C8102E"],["Alexander Isak","2024–25","Newcastle",23,34,"#fff"],["Erling Haaland","2024–25","Man City",22,31,"#6CABDD"],["Chris Wood","2024–25","Nottingham Forest",20,36,"#DD0000"],
+      ["Erling Haaland","2025–26","Man City",27,35,"#6CABDD"],["Igor Thiago","2025–26","Brentford",22,38,"#E30613"],["Antoine Semenyo","2025–26","Man City",17,37,"#6CABDD"],["Ollie Watkins","2025–26","Aston Villa",16,37,"#95BFE5"]
+    ].map(r=>({name:r[0],season:r[1],club:r[2],goals:r[3],apps:r[4],color:r[5]}));
+
+    const $=id=>document.getElementById(id);
+    let state={score:0,streak:0,best:0,round:1,a:null,b:null,accept:false,timer:null,remaining:10,start:0,muted:false,era:"all",season:"all",mode:"any"};
+    try{state.best=+(localStorage.getItem("pl-highscore")||0)}catch(e){}
+    const seasonStarts=[...new Set(RECORDS.map(r=>r.season))].sort((a,b)=>parseInt(b)-parseInt(a));
+    seasonStarts.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;$("season").appendChild(o)});
+    $("archiveCount").textContent=`${RECORDS.length} entries · ${seasonStarts.length} seasons`;
+    function eraMatch(r){let y=+r.season.slice(0,4);if(state.era==="all")return true;if(state.era==="90")return y>=1992&&y<2000;if(state.era==="2000")return y>=2000&&y<2010;if(state.era==="2010")return y>=2010&&y<2020;return y>=2020}
+    function pool(){return RECORDS.filter(r=>eraMatch(r)&&(state.season==="all"||r.season===state.season))}
+    function rand(list){return list[Math.floor(Math.random()*list.length)]}
+    function pickA(){const p=pool().length?pool():RECORDS;if(state.mode==="same"){const groups={};p.forEach(r=>(groups[r.season]??=[]).push(r));const valid=Object.values(groups).filter(g=>g.length>1);if(valid.length)return rand(valid)}return rand(p)}
+    function pickB(a,list){let p=list.filter(r=>r!==a);if(!p.length)p=RECORDS.filter(r=>r!==a);if(Math.random()<.28){let same=p.filter(r=>r.goals===a.goals);if(same.length)return rand(same)}return rand(p)}
+    function mult(){return Math.min(3,1+Math.floor(state.streak/2)*.25)}
+    function updateHud(){$("score").textContent=state.score.toLocaleString();$("streak").textContent=state.streak;$("best").textContent=state.best.toLocaleString();$("startBest").textContent=state.best.toLocaleString();$("startStreak").textContent=localStorage.getItem("pl-beststreak")||0;$("mult").textContent=mult().toFixed(1)+"×"}
+    function renderA(){["A","B"].forEach(z=>{const r=z==="A"?state.a:state.b;if(!r)return;$("season"+z).textContent=r.season;$("name"+z).textContent=r.name;$("club"+z).textContent=r.club;$("apps"+z).textContent=r.apps+" Apps";$("dot"+z).style.background=r.color;$("bar"+z).style.background=r.color});$("goalsA").textContent=state.a.goals;$("goalsB").textContent="?";$("goalsB").style.color="rgba(255,255,255,.9)"}
+    function start(){state.score=0;state.streak=0;state.round=1;state.accept=true;state.a=pickA();let p=pool();if(state.mode==="same"){let same=p.filter(r=>r.season===state.a.season&&r!==state.a);state.b=pickB(state.a,same.length?same:p)}else state.b=pickB(state.a,p.length>1?p:RECORDS);$("start").classList.add("hidden");$("over").classList.add("hidden");$("game").classList.remove("hidden");$("game").classList.add("flex");renderA();enable(true);updateHud();timer()}
+    function enable(on){["higher","same","lower"].forEach(id=>$(id).disabled=!on)}
+    function timer(){clearInterval(state.timer);state.remaining=10;state.start=performance.now();$("bar").style.width="100%";$("timer").textContent="10.0s";state.timer=setInterval(()=>{state.remaining=Math.max(0,10-(performance.now()-state.start)/1000);let pct=state.remaining*10;$("bar").style.width=pct+"%";$("timer").textContent=state.remaining.toFixed(1)+"s";$("bar").style.background=pct>50?"#00ff85":pct>25?"#fbbf24":"#ff2882";if(state.remaining<=0){clearInterval(state.timer);timeout()}},50)}
+    function actual(){return state.b.goals>state.a.goals?"higher":state.b.goals<state.a.goals?"lower":"same"}
+    function guess(choice){if(!state.accept)return;state.accept=false;enable(false);clearInterval(state.timer);let elapsed=Math.min(10,(performance.now()-state.start)/1000);let ok=choice===actual();reveal(ok);if(ok){$("cardB").classList.add("correct");let points=Math.round((100+(1-elapsed/10)*900)*mult());state.score+=points;state.streak++;let bs=Math.max(state.streak,+(localStorage.getItem("pl-beststreak")||0));localStorage.setItem("pl-beststreak",bs);if(state.score>state.best){state.best=state.score;localStorage.setItem("pl-highscore",state.best)}updateHud();$("popupPts").textContent=points;$("popup").classList.remove("hidden");setTimeout(()=>$("popup").classList.add("hidden"),1200);setTimeout(next,1150)}else setTimeout(()=>over(`You chose ${choice.toUpperCase()}, but ${state.b.name} scored ${state.b.goals}.`),850)}
+    function reveal(ok){let target=state.b.goals,start=performance.now(),d=350;$("goalsB").style.color=ok?"#00ff85":"#ff2882";function f(t){let p=Math.min(1,(t-start)/d);$("goalsB").textContent=Math.round(p*target);p<1?requestAnimationFrame(f):$("goalsB").textContent=target}requestAnimationFrame(f);if(!ok)$("cardB").classList.add("wrong")}
+    function timeout(){if(!state.accept)return;state.accept=false;enable(false);reveal(false);setTimeout(()=>over("Out of time! The whistle blew before you answered."),850)}
+    function next(){state.accept=true;enable(true);$("cardB").classList.remove("correct","wrong");state.a=state.b;let p=pool();if(state.mode==="same"){let same=p.filter(r=>r.season===state.a.season&&r!==state.a);state.b=pickB(state.a,same.length?same:p)}else state.b=pickB(state.a,p.length>1?p:RECORDS);state.round++;updateHud();renderA();timer()}
+    function over(reason){clearInterval(state.timer);state.accept=false;$("game").classList.add("hidden");$("game").classList.remove("flex");$("over").classList.remove("hidden");$("reason").textContent=reason;$("recapA").textContent=state.a.name;$("recapAS").textContent=state.a.season;$("recapAG").textContent=state.a.goals;$("recapB").textContent=state.b.name;$("recapBS").textContent=state.b.season;$("recapBG").textContent=state.b.goals;$("final").textContent=state.score.toLocaleString();$("finalBest").textContent=state.best.toLocaleString()}
+    $("startBtn").onclick=start;$("again").onclick=start;$("higher").onclick=()=>guess("higher");$("same").onclick=()=>guess("same");$("lower").onclick=()=>guess("lower");
+    $("era").onchange=e=>{state.era=e.target.value;updateHud()};$("season").onchange=e=>{state.season=e.target.value};$("mode").onchange=e=>{state.mode=e.target.value};
+    document.addEventListener("keydown",e=>{if(!state.accept)return;if(e.key==="ArrowLeft"||e.key==="a")guess("higher");if(e.key==="ArrowDown"||e.key==="s")guess("same");if(e.key==="ArrowRight"||e.key==="d")guess("lower")});
+    updateHud();
+  </script>
+</body>
+</html>
